@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Inbox | Portfolio admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #EFF4EC; --rule: #BCCFB6; --field: #FBFDFA; --field-line: #93AB8D;
+      --ink: #15233F; --ink-soft: #4B5873; --ledger: #2D6A4F; --red: #A3161A;
+      --font: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 3px solid var(--ledger); outline-offset: 3px; }
+    a { color: var(--ledger); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 40px) 64px; }
+    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; border-bottom: 3px solid var(--ink); padding-bottom: 14px; margin-bottom: 24px; }
+    h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.01em; }
+    .muted { color: var(--ink-soft); }
+    label { display: block; font-weight: 700; margin-bottom: 6px; }
+    input[type="password"] { font: inherit; width: 100%; max-width: 360px; padding: 11px 13px; border: 1px solid var(--field-line); border-radius: 3px; background: var(--field); color: var(--ink); }
+    .btn { display: inline-block; font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 3px; border: 1px solid var(--ink); background: var(--ink); color: var(--field); cursor: pointer; text-decoration: none; }
+    .btn.line { background: transparent; color: var(--ink); }
+    .btn.danger { background: transparent; color: var(--red); border-color: var(--red); }
+    .btn.danger.confirm { background: var(--red); color: var(--field); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .toolbar .row { align-items: center; }
+    .toolbar label { display: inline-flex; gap: 8px; align-items: center; font-weight: 500; margin: 0; }
+    .error { color: var(--red); font-weight: 500; }
+    .msgs { list-style: none; margin: 0; padding: 0; }
+    .msg { padding: 20px 0; border-top: 1px solid var(--rule); }
+    .msg.unread { border-left: 3px solid var(--ledger); padding-left: 16px; }
+    .msg-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+    .msg h2 { font-size: 1.1rem; margin: 0; }
+    .msg .meta { color: var(--ink-soft); font-size: .92rem; }
+    .msg .subject { font-weight: 500; margin: 4px 0 8px; }
+    .msg .body { white-space: pre-wrap; margin: 0 0 12px; max-width: 70ch; overflow-wrap: anywhere; }
+    .msg .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .empty { padding: 32px 0; border-top: 1px solid var(--rule); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Inbox</h1>
+      <a href="/">Back to the site</a>
+    </header>
+
+    <form id="login" class="row" autocomplete="off">
+      <div>
+        <label for="token">Admin token</label>
+        <input id="token" type="password" required>
+      </div>
+      <button class="btn" type="submit">Open inbox</button>
+    </form>
+    <p id="login-error" class="error" role="alert"></p>
+
+    <section id="inbox" hidden>
+      <div class="toolbar">
+        <p id="count" class="muted" role="status" aria-live="polite"></p>
+        <div class="row">
+          <label><input type="checkbox" id="unread-only"> Unread only</label>
+          <button class="btn line" type="button" id="refresh">Refresh</button>
+          <button class="btn line" type="button" id="logout">Lock inbox</button>
+        </div>
+      </div>
+      <ul class="msgs" id="msgs"></ul>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s);
+    const KEY = "portfolio-admin-token";
+    let token = "";
+    try { token = sessionStorage.getItem(KEY) || ""; } catch {}
+
+    function el(tag, props = {}, ...children) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (v == null || v === false) continue;
+        if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+      }
+      for (const c of children.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+      return n;
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(body.error || `Error ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return body;
+    }
+
+    const fmt = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+    function renderMessage(m) {
+      const toggle = el("button", { class: "btn line", type: "button", text: m.is_read ? "Mark as unread" : "Mark as read" });
+      toggle.addEventListener("click", async () => {
+        try { await api(`/api/messages/${m.id}`, { method: "PATCH", body: JSON.stringify({ is_read: !m.is_read }) }); load(); }
+        catch (e) { alertError(e); }
+      });
+
+      // Two-step delete: first click asks, second click deletes.
+      const del = el("button", { class: "btn danger", type: "button", text: "Delete" });
+      del.addEventListener("click", async () => {
+        if (!del.classList.contains("confirm")) {
+          del.classList.add("confirm");
+          del.textContent = "Click again to delete";
+          setTimeout(() => { del.classList.remove("confirm"); del.textContent = "Delete"; }, 4000);
+          return;
+        }
+        try { await api(`/api/messages/${m.id}`, { method: "DELETE" }); load(); }
+        catch (e) { alertError(e); }
+      });
+
+      const reply = el("a", { class: "btn line", href: `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Re: " + (m.subject || "your message"))}`, text: "Reply by email" });
+
+      return el("li", { class: m.is_read ? "msg" : "msg unread" },
+        el("div", { class: "msg-head" },
+          el("h2", {}, m.name, el("span", { class: "meta", text: `  ${m.email}` })),
+          el("span", { class: "meta", text: fmt.format(new Date(m.created_at)) })
+        ),
+        m.subject ? el("p", { class: "subject", text: m.subject }) : null,
+        el("p", { class: "body", text: m.message }),
+        el("div", { class: "actions" }, reply, toggle, del)
+      );
+    }
+
+    function alertError(e) {
+      if (e.status === 401) { lock("Wrong admin token."); return; }
+      $("#count").textContent = e.message;
+    }
+
+    async function load() {
+      const unreadOnly = $("#unread-only").checked;
+      try {
+        const data = await api(`/api/messages${unreadOnly ? "?unread=1" : ""}`);
+        $("#login").hidden = true;
+        $("#login-error").textContent = "";
+        $("#inbox").hidden = false;
+        $("#count").textContent = `${data.messages.length} shown, ${data.unread} unread`;
+        $("#msgs").replaceChildren(...(data.messages.length
+          ? data.messages.map(renderMessage)
+          : [el("li", { class: "empty", text: unreadOnly ? "No unread messages." : "No messages yet. They appear here when someone uses the contact form." })]));
+      } catch (e) {
+        lock(e.status === 401 ? "Wrong admin token." : e.message);
+      }
+    }
+
+    function lock(message) {
+      token = "";
+      try { sessionStorage.removeItem(KEY); } catch {}
+      $("#inbox").hidden = true;
+      $("#login").hidden = false;
+      $("#login-error").textContent = message || "";
+      $("#token").value = "";
+      $("#token").focus();
+    }
+
+    $("#login").addEventListener("submit", (e) => {
+      e.preventDefault();
+      token = $("#token").value.trim();
+      try { sessionStorage.setItem(KEY, token); } catch {}
+      load();
+    });
+    $("#refresh").addEventListener("click", load);
+    $("#unread-only").addEventListener("change", load);
+    $("#logout").addEventListener("click", () => lock(""));
+
+    if (token) load(); else $("#token").focus();
+  </script>
+</body>
+</html>
