@@ -1,0 +1,137 @@
+{
+  "name": "Zahid Mehmood",
+  "role": "Accountant for UAE and UK businesses",
+  "location": "Ankara, Türkiye",
+  "headline": "I keep the books and file the tax returns for businesses in the UAE and the UK.",
+  "intro": "Accounts Executive handling VAT and Corporate Tax for around 20 UAE clients. Part-time Assistant Accountant at a UK chartered certified practice. Master's student in Accounting and Finance at Hacettepe University on a Türkiye Bursları scholarship.",
+  "links": {
+    "email": "",
+    "linkedin": "",
+    "github": "https://github.com/ZahidM106",
+    "cv": ""
+  },
+  "cities": [
+    { "name": "Dubai", "tz": "Asia/Dubai" },
+    { "name": "London", "tz": "Europe/London" },
+    { "name": "Ankara", "tz": "Europe/Istanbul", "me": true },
+    { "name": "Lahore", "tz": "Asia/Karachi" }
+  ],
+  "jurisdictions": [
+    {
+      "country": "United Arab Emirates",
+      "items": [
+        "VAT registration and returns",
+        "Corporate Tax registration and returns",
+        "EmaraTax filings with the FTA",
+        "IFRS conversion",
+        "E-invoicing readiness"
+      ]
+    },
+    {
+      "country": "United Kingdom",
+      "items": [
+        "Sole trader accounts",
+        "Self Assessment returns",
+        "CIS returns and deductions",
+        "Bookkeeping",
+        "MTD for Income Tax",
+        "CGT and Let Property Campaign disclosures"
+      ]
+    },
+    {
+      "country": "Pakistan",
+      "items": [
+        "FBR income tax and sales tax",
+        "Provincial sales tax on services with SRB and KPRA",
+        "POS integration rules"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "period": "Current",
+      "role": "Accounts Executive",
+      "org": "Optimus Financial Consultants, Lahore",
+      "note": "Back office for 1Financial-FZCO, UAE.",
+      "points": [
+        "UAE VAT and Corporate Tax for around 20 clients.",
+        "Registrations, returns and correspondence on EmaraTax.",
+        "Bookkeeping and IFRS conversion."
+      ]
+    },
+    {
+      "period": "Current, part-time",
+      "role": "Assistant Accountant (remote)",
+      "org": "HA & Co. Chartered Certified Accountants, UK",
+      "note": "",
+      "points": [
+        "Sole trader accounts and Self Assessment returns.",
+        "CIS returns and bookkeeping.",
+        "MTD for Income Tax preparation."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "JobFlow",
+      "summary": "Job aggregator in a single HTML file. Uses the Claude API to draft cover letters for each listing.",
+      "tags": ["JavaScript", "Claude API"],
+      "url": ""
+    },
+    {
+      "title": "Discord assistant bot",
+      "summary": "Discord bot with memory per channel and message chunking for long replies. Built on the Moonshot AI (Kimi) API.",
+      "tags": ["Python", "Discord", "LLM API"],
+      "url": ""
+    },
+    {
+      "title": "This portfolio",
+      "summary": "Flask backend with a content API, a contact form stored in SQLite, email alerts and a private inbox.",
+      "tags": ["Python", "Flask", "SQLite"],
+      "url": ""
+    },
+    {
+      "title": "Research: tax compliance automation for SMEs",
+      "summary": "My master's research interest. How AI can cut the manual work in VAT and income tax compliance for small businesses.",
+      "tags": ["Research", "AI", "Tax"],
+      "url": ""
+    }
+  ],
+  "education": [
+    {
+      "period": "2026 to present",
+      "title": "MSc Accounting and Finance (thesis track)",
+      "org": "Hacettepe University, Ankara",
+      "note": "Türkiye Bursları scholar."
+    },
+    {
+      "period": "In progress",
+      "title": "CIMA, CGMA Finance Leadership Programme",
+      "org": "Chartered Institute of Management Accountants",
+      "note": "15 exemptions. Strategic Case Study in February 2027."
+    },
+    {
+      "period": "2025",
+      "title": "BS Accounting and Finance",
+      "org": "Hailey College of Commerce, University of the Punjab",
+      "note": "CGPA 3.80 out of 4.00."
+    }
+  ],
+  "tools": [
+    "Xero",
+    "QuickBooks Online",
+    "QuickBooks Desktop",
+    "Zoho Books",
+    "FreeAgent",
+    "Dext",
+    "TaxCalc",
+    "Capium",
+    "Python"
+  ],
+  "contact_subjects": [
+    "UAE VAT or Corporate Tax",
+    "UK accounts or Self Assessment",
+    "Bookkeeping",
+    "Something else"
+  ]
+}
